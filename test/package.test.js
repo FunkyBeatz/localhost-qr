@@ -89,8 +89,10 @@ describe('package metadata and boundaries', () => {
 
   it('bin entry is executable and has a node shebang', () => {
     const binPath = path.join(root, 'bin', 'localhost-qr.js');
+    // Accept LF or CRLF — Windows checkouts may normalize line endings.
     const contents = fs.readFileSync(binPath, 'utf8');
-    assert.match(contents, /^#!\/usr\/bin\/env node\n/);
+    assert.match(contents, /^#!\/usr\/bin\/env node\r?\n/);
+    assert.match('#!/usr/bin/env node\r\nrest', /^#!\/usr\/bin\/env node\r?\n/);
 
     if (process.platform !== 'win32') {
       const mode = fs.statSync(binPath).mode;
