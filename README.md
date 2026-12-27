@@ -1,72 +1,108 @@
 # localhost-qr
 
-Zero-tunnel, LAN-only terminal QR codes for your local dev server.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D18-brightgreen)](https://nodejs.org/)
+[![Zero Tunnels](https://img.shields.io/badge/Zero%20Tunnels-100%25%20Local-blue)](#is-it-safe)
 
-Scan a compact UTF-8 QR from your terminal and open `http://192.168.x.x:PORT` on your phone — same Wi-Fi, no tunnels, no cloud relays, no logins, no telemetry.
+**Show a QR code in your terminal so your phone can open your local app on the same Wi-Fi.**
+
+Run one command, scan the code, and open your localhost site on your phone. No tunnels, no accounts, no cloud.
+
+## Paste this in your terminal
 
 ```bash
 npx localhost-qr 3000
 ```
 
-## Quickstart
-
 ```bash
-# With an explicit port
-npx localhost-qr 3000
-
-# Auto-detect a common listening local-dev port
 npx localhost-qr
-
-# Path + https + manual host
-npx localhost-qr 5173 --path /dashboard --https --host 192.168.1.42
 ```
 
-Example output:
+No install needed. Just Node.js 18+.
+
+## When you need this
+
+- You built something locally and want to check it on your phone in 10 seconds.
+- You are tired of typing long `192.168...` URLs by hand.
+- You do not want ngrok, Cloudflare Tunnel, or another login just to preview a page.
+
+## What you will see
 
 ```text
-█████████████████████████████
-█████████████████████████████
-████ ▄▄▄▄▄ █▀▄█▀ █ ▄▄▄▄▄ ████
-████ █   █ █▄▀▄▀ █ █   █ ████
-████ █▄▄▄█ █ ▀██ █ █▄▄▄█ ████
-...
+  █▀▀▀▀▀█ ██ █▄▄ █  █▀▀▀▀▀█
+  █ ███ █ ▄███ ▀▀▄█ █ ███ █
+  █ ▀▀▀ █  █  █▄▀▀▄ █ ▀▀▀ █
+  ▀▀▀▀▀▀▀ █ █ █ █ █ ▀▀▀▀▀▀▀
+  ...
 
 http://192.168.1.42:3000
 
 Same Wi-Fi required. If unreachable, bind the server to 0.0.0.0 / --host.
 ```
 
-## Flags
+## The only 3 commands you need
+
+| What you want | Command |
+| --- | --- |
+| QR for port 3000 | `npx localhost-qr 3000` |
+| Auto-detect my running app | `npx localhost-qr` |
+| Open a specific path | `npx localhost-qr 5173 --path /dashboard` |
+
+## Is it safe?
+
+- 100% local Wi-Fi / LAN only. Your phone and computer stay on the same network.
+- No tunnels, no cloud relays, no outbound network calls.
+- No login, no accounts, no tracking, no telemetry.
+
+## If something goes wrong
+
+| What happened | Quick fix |
+| --- | --- |
+| `npx: command not found` | Install Node.js 18+ from [nodejs.org](https://nodejs.org/), then reopen your terminal. |
+| Phone cannot load the page | Bind your server to all interfaces (`0.0.0.0` / `--host`). Vite: `vite --host`. Next.js: `next dev -H 0.0.0.0`. |
+| Phone and computer feel "offline" to each other | Put both devices on the same Wi-Fi. Guest Wi-Fi / AP isolation often blocks this. |
+| Firewall blocks the connection | Allow inbound TCP on your port for Private / LAN networks when your OS asks. |
+
+<details>
+<summary><strong>Power user flags &amp; framework bind commands (click to expand)</strong></summary>
+
+### Flags
 
 | Flag | Description |
 | --- | --- |
 | `[port]` | Local port. If omitted, common listening ports are auto-detected. |
-| `-p, --path <route>` | Append a route path (leading slash normalized). |
+| `-p, --path <route>` | Append a route path (leading slash is normalized). |
 | `--https` | Use `https://` instead of `http://`. |
-| `--host <ip>` | Override auto-detected LAN IPv4 address. |
+| `--host <ip>` | Override the auto-detected LAN IPv4 address. |
 | `-h, --help` | Show help. |
 | `-v, --version` | Show version. |
 
-## How LAN detection works
+### More examples
 
-`localhost-qr` inspects local network interfaces and prefers real Wi-Fi / Ethernet private IPv4 addresses:
+```bash
+npx localhost-qr 5173 --path /dashboard
+npx localhost-qr --https --host 192.168.1.42 3000
+npx localhost-qr
+```
 
-- Kept: `192.168.x.x`, `10.x.x.x`, `172.16.x.x`–`172.31.x.x`
-- Deprioritized / skipped: loopback (`127.0.0.1`), link-local (`169.254.x.x`), Docker / bridge / WSL / Hyper-V / VPN-style adapters (`docker0`, `veth*`, `vEthernet`, `utun*`, `wg*`, `tailscale*`, …)
+### LAN detection
 
-## Port auto-detection
+Prefers real Wi-Fi / Ethernet private IPv4 addresses:
 
-When `[port]` is omitted, the CLI looks for common local-dev listening ports (e.g. `3000`, `5173`, `8080`, `4200`) using OS tools available on your machine:
+- Kept: `192.168.x.x`, `10.x.x.x`, `172.16.x.x` to `172.31.x.x`
+- Deprioritized / skipped: loopback (`127.0.0.1`), link-local (`169.254.x.x`), Docker / bridge / WSL / Hyper-V / VPN-style adapters (`docker0`, `veth*`, `vEthernet`, `utun*`, `wg*`, `tailscale*`, and similar)
+
+### Port auto-detection
+
+When `[port]` is omitted, common local-dev listening ports are scanned (for example `3000`, `5173`, `8080`, `4200`) using OS tools:
 
 - Linux: `ss`, then `lsof`, then `netstat`
 - macOS: `lsof` / `netstat` (and `ss` when present)
 - Windows: `netstat`
 
-Missing OS commands are ignored gracefully. If several candidates are found, an interactive picker is offered in a TTY; otherwise the highest-priority port is chosen with a clear message.
+Missing OS commands are ignored gracefully. If several candidates are found, an interactive picker is offered in a TTY. Otherwise the highest-priority port is chosen with a clear message.
 
-## Make the page reachable from your phone
-
-Your phone and computer must be on the **same Wi-Fi**.
+### Framework bind tips
 
 Many frameworks bind to `127.0.0.1` by default, which phones cannot reach. Bind to all interfaces instead:
 
@@ -95,9 +131,7 @@ python manage.py runserver 0.0.0.0:8000
 flask run --host=0.0.0.0
 ```
 
-Firewall note: allow inbound TCP on your chosen port for Private / LAN networks if the OS prompts you.
-
-## Install / develop
+### Develop this repo
 
 ```bash
 npm install
@@ -105,12 +139,6 @@ npm test
 node bin/localhost-qr.js 3000 --host 192.168.1.42
 ```
 
-Requirements: Node.js **18+**.
-
-## Privacy
-
-100% local. No tunnels, no accounts, no analytics, no outbound network calls.
-
-## License
+</details>
 
 MIT © FunkyBeatz
