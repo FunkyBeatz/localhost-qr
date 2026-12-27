@@ -18,6 +18,11 @@ describe('normalizePath', () => {
     assert.equal(normalizePath('/dashboard'), '/dashboard');
     assert.equal(normalizePath('///dashboard/settings'), '/dashboard/settings');
   });
+
+  it('preserves query strings and hashes', () => {
+    assert.equal(normalizePath('dashboard?x=1'), '/dashboard?x=1');
+    assert.equal(normalizePath('/app#section'), '/app#section');
+  });
 });
 
 describe('buildUrl', () => {

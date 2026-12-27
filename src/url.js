@@ -2,7 +2,7 @@
 
 /**
  * Normalize a route path to always start with a single leading slash.
- * Empty / missing path becomes "".
+ * Empty / missing path becomes "". Query/hash suffixes are preserved.
  * @param {string | null | undefined} route
  * @returns {string}
  */
@@ -22,7 +22,7 @@ function normalizePath(route) {
  * @returns {string}
  */
 function buildUrl({ host, port, path = '', https = false }) {
-  if (!host || typeof host !== 'string') {
+  if (!host || typeof host !== 'string' || !host.trim()) {
     throw new Error('host is required');
   }
 
@@ -33,7 +33,7 @@ function buildUrl({ host, port, path = '', https = false }) {
 
   const protocol = https ? 'https' : 'http';
   const normalizedPath = normalizePath(path);
-  return `${protocol}://${host}:${portNumber}${normalizedPath}`;
+  return `${protocol}://${host.trim()}:${portNumber}${normalizedPath}`;
 }
 
 module.exports = {

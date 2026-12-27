@@ -3,6 +3,7 @@
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const {
+  isIPv4,
   isPrivateIPv4,
   isLinkLocal,
   isLoopback,
@@ -14,6 +15,16 @@ const {
 } = require('../src/lan');
 
 describe('lan classification helpers', () => {
+  it('validates IPv4 octets strictly', () => {
+    assert.equal(isIPv4('192.168.1.42'), true);
+    assert.equal(isIPv4('0.0.0.0'), true);
+    assert.equal(isIPv4('255.255.255.255'), true);
+    assert.equal(isIPv4('256.0.0.1'), false);
+    assert.equal(isIPv4('01.2.3.4'), false);
+    assert.equal(isIPv4('192.168.1'), false);
+    assert.equal(isIPv4('localhost'), false);
+  });
+
   it('detects private IPv4 ranges', () => {
     assert.equal(isPrivateIPv4('192.168.1.42'), true);
     assert.equal(isPrivateIPv4('10.0.0.5'), true);
@@ -40,8 +51,11 @@ describe('lan classification helpers', () => {
     assert.equal(isVirtualInterface('utun3'), true);
     assert.equal(isVirtualInterface('wg0'), true);
     assert.equal(isVirtualInterface('tailscale0'), true);
+    assert.equal(isVirtualInterface('zt0'), true);
     assert.equal(isVirtualInterface('lo'), true);
     assert.equal(isVirtualInterface('br-1234abcd'), true);
+    assert.equal(isVirtualInterface('VirtualBox Host-Only Network'), true);
+    assert.equal(isVirtualInterface('vboxnet0'), true);
 
     assert.equal(isPhysicalInterface('en0'), true);
     assert.equal(isPhysicalInterface('eth0'), true);
@@ -61,9 +75,14 @@ describe('lan scoring and selection', () => {
     const utun = scoreInterface({ name: 'utun0', address: '10.10.10.2' });
     const loopback = scoreInterface({ name: 'lo', address: '127.0.0.1', internal: true });
     const linkLocal = scoreInterface({ name: 'eth1', address: '169.254.12.34' });
+    const vbox = scoreInterface({
+      name: 'VirtualBox Host-Only Network',
+      address: '192.168.56.1',
+    });
 
     assert.ok(wifi > docker);
     assert.ok(ethernet > utun);
+    assert.ok(wifi > vbox);
     assert.ok(wifi > 0);
     assert.ok(loopback < 0);
     assert.ok(linkLocal < 0);
@@ -75,6 +94,7 @@ describe('lan scoring and selection', () => {
       docker0: [{ address: '172.17.0.1', family: 'IPv4', internal: false }],
       'vEthernet (WSL)': [{ address: '172.28.80.1', family: 'IPv4', internal: false }],
       utun2: [{ address: '10.8.0.2', family: 'IPv4', internal: false }],
+      tailscale0: [{ address: '100.64.1.2', family: 'IPv4', internal: false }],
       'Wi-Fi': [{ address: '192.168.1.42', family: 'IPv4', internal: false }],
       eth0: [{ address: '10.0.0.5', family: 'IPv4', internal: false }],
       en0: [
@@ -88,6 +108,7 @@ describe('lan scoring and selection', () => {
     assert.equal(ranked[0].address, '192.168.1.42');
     assert.ok(!ranked.some((c) => c.address === '127.0.0.1'));
     assert.ok(!ranked.some((c) => c.address.startsWith('169.254.')));
+    assert.ok(!ranked.some((c) => c.address === '100.64.1.2'));
 
     const addresses = ranked.map((c) => c.address);
     assert.ok(addresses.indexOf('192.168.1.42') < addresses.indexOf('172.17.0.1'));
@@ -110,5 +131,12 @@ describe('lan scoring and selection', () => {
       en0: [{ address: '192.168.2.2', family: 4, internal: false }],
     };
     assert.equal(detectLanAddress(interfaces), '192.168.2.2');
+  });
+
+  it('falls back to virtual private adapters only when nothing better exists', () => {
+    const interfaces = {
+      docker0: [{ address: '172.17.0.1', family: 'IPv4', internal: false }],
+    };
+    assert.equal(detectLanAddress(interfaces), '172.17.0.1');
   });
 });

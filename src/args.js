@@ -1,5 +1,7 @@
 'use strict';
 
+const { isIPv4 } = require('./lan');
+
 /**
  * @typedef {{
  *   help: boolean,
@@ -11,6 +13,14 @@
  *   errors: string[],
  * }} CliOptions
  */
+
+/**
+ * @param {string} host
+ * @returns {boolean}
+ */
+function isValidHostOverride(host) {
+  return isIPv4(host);
+}
 
 /**
  * Parse CLI argv (without node/script path).
@@ -52,7 +62,10 @@ function parseArgs(argv) {
     if (arg === '--host') {
       const value = args[i + 1];
       if (!value || value.startsWith('-')) {
-        options.errors.push('--host requires an IP address value');
+        options.errors.push('--host requires an IPv4 address value');
+      } else if (!isValidHostOverride(value)) {
+        options.errors.push(`Invalid --host IPv4 address: ${value}`);
+        i += 1;
       } else {
         options.host = value;
         i += 1;
@@ -62,8 +75,13 @@ function parseArgs(argv) {
 
     if (arg.startsWith('--host=')) {
       const value = arg.slice('--host='.length);
-      if (!value) options.errors.push('--host requires an IP address value');
-      else options.host = value;
+      if (!value) {
+        options.errors.push('--host requires an IPv4 address value');
+      } else if (!isValidHostOverride(value)) {
+        options.errors.push(`Invalid --host IPv4 address: ${value}`);
+      } else {
+        options.host = value;
+      }
       continue;
     }
 
@@ -144,4 +162,5 @@ Notes:
 module.exports = {
   parseArgs,
   getHelpText,
+  isValidHostOverride,
 };

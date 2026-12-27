@@ -20,7 +20,7 @@
   },
   "scripts": {
     "start": "node bin/localhost-qr.js",
-    "test": "node --test test/**/*.test.js",
+    "test": "node scripts/run-tests.js",
     "prepublishOnly": "npm test"
   },
   "keywords": [

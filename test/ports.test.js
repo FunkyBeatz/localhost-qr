@@ -18,12 +18,14 @@ State  Recv-Q Send-Q Local Address:Port Peer Address:Port
 LISTEN 0      128          0.0.0.0:3000      0.0.0.0:*
 LISTEN 0      128        127.0.0.1:5432      0.0.0.0:*
 LISTEN 0      128             [::]:5173         [::]:*
+LISTEN 0      128                *:8080            *:*
 `;
 
 const LSOF_SAMPLE = `
 COMMAND   PID USER   FD   TYPE DEVICE SIZE/OFF NODE NAME
 node    12345  me   22u  IPv4  12345      0t0  TCP *:3000 (LISTEN)
 node    12346  me   23u  IPv6  12346      0t0  TCP [::1]:8080 (LISTEN)
+node    12347  me   24u  IPv6  12347      0t0  TCP *:3000 (LISTEN)
 postgres 99 me   5u  IPv4  99         0t0  TCP 127.0.0.1:5432 (LISTEN)
 `;
 
@@ -44,12 +46,24 @@ tcp        0      0 0.0.0.0:8000            0.0.0.0:*               LISTEN
 tcp6       0      0 :::4200                 :::*                    LISTEN
 `;
 
+const NETSTAT_MACOS_SAMPLE = `
+Active Internet connections (including servers)
+Proto Recv-Q Send-Q  Local Address          Foreign Address        (state)
+tcp4       0      0  *.3000                 *.*                    LISTEN
+tcp6       0      0  *.5173                 *.*                    LISTEN
+tcp4       0      0  127.0.0.1.5432         *.*                    LISTEN
+tcp4       0      0  *.22                   *.*                    LISTEN
+`;
+
 describe('port output parsers', () => {
-  it('parses Linux ss output', () => {
-    assert.deepEqual(parseSsOutput(SS_SAMPLE).sort((a, b) => a - b), [3000, 5173, 5432]);
+  it('parses Linux ss output including IPv6 and wildcard binds', () => {
+    assert.deepEqual(
+      parseSsOutput(SS_SAMPLE).sort((a, b) => a - b),
+      [3000, 5173, 5432, 8080],
+    );
   });
 
-  it('parses macOS/Linux lsof output', () => {
+  it('parses macOS/Linux lsof output and dedupes IPv4+IPv6 same port', () => {
     assert.deepEqual(parseLsofOutput(LSOF_SAMPLE).sort((a, b) => a - b), [3000, 5432, 8080]);
   });
 
@@ -60,10 +74,17 @@ describe('port output parsers', () => {
     );
   });
 
-  it('parses Linux netstat output', () => {
+  it('parses Linux netstat output including :::port', () => {
     assert.deepEqual(
       parseNetstatOutput(NETSTAT_LINUX_SAMPLE).sort((a, b) => a - b),
       [4200, 8000],
+    );
+  });
+
+  it('parses macOS netstat dotted endpoints (*.3000 / 127.0.0.1.5432)', () => {
+    assert.deepEqual(
+      parseNetstatOutput(NETSTAT_MACOS_SAMPLE).sort((a, b) => a - b),
+      [22, 3000, 5173, 5432],
     );
   });
 });
@@ -129,6 +150,24 @@ describe('detectListeningPorts', () => {
     });
 
     assert.deepEqual(ports, [3000, 8080]);
+  });
+
+  it('falls back to macOS netstat dotted syntax when ss/lsof are missing', async () => {
+    const execFile = async (command, args) => {
+      if (command === 'netstat' && args.includes('-an')) {
+        return { stdout: NETSTAT_MACOS_SAMPLE, stderr: '' };
+      }
+      const err = new Error('missing');
+      err.code = 'ENOENT';
+      throw err;
+    };
+
+    const ports = await detectListeningPorts({
+      platform: 'darwin',
+      execFile,
+    });
+
+    assert.deepEqual(ports, [3000, 5173]);
   });
 
   it('returns an empty list when all OS commands fail', async () => {

@@ -112,4 +112,39 @@ describe('run', () => {
     assert.equal(code, 1);
     assert.match(stderr.text(), /--host requires/);
   });
+
+  it('rejects invalid --host override before rendering', async () => {
+    const stderr = collectStream();
+    const code = await run(['3000', '--host', 'localhost'], {
+      stdout: collectStream().stream,
+      stderr: stderr.stream,
+      renderQr: async () => 'QR',
+    });
+    assert.equal(code, 1);
+    assert.match(stderr.text(), /Invalid --host/);
+  });
+
+  it('bin process exits non-zero for invalid args', () => {
+    const { spawnSync } = require('child_process');
+    const path = require('path');
+    const result = spawnSync(
+      process.execPath,
+      [path.join(__dirname, '..', 'bin', 'localhost-qr.js'), '--host', 'localhost'],
+      { encoding: 'utf8' },
+    );
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Invalid --host/);
+  });
+
+  it('errors clearly when no ports are detected', async () => {
+    await assert.rejects(
+      () => run([], {
+        stdout: collectStream().stream,
+        stderr: collectStream().stream,
+        detectPorts: async () => [],
+        detectLan: () => '192.168.1.1',
+      }),
+      /No port provided/,
+    );
+  });
 });

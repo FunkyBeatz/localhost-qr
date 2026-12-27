@@ -34,6 +34,7 @@ async function promptForPort(ports, io = {}) {
   const input = io.input || process.stdin;
   const output = io.output || process.stderr;
 
+  if (!ports || ports.length === 0) return null;
   if (!canPrompt(input) || !canPrompt(output)) {
     return null;
   }
@@ -47,7 +48,12 @@ async function promptForPort(ports, io = {}) {
   const rl = readline.createInterface({ input, output, terminal: true });
   try {
     const answer = await new Promise((resolve) => {
-      rl.question('', (value) => resolve(String(value || '').trim()));
+      const onClose = () => resolve('');
+      rl.once('close', onClose);
+      rl.question('', (value) => {
+        rl.removeListener('close', onClose);
+        resolve(value == null ? '' : String(value).trim());
+      });
     });
 
     if (!answer) return ports[0];
@@ -62,6 +68,9 @@ async function promptForPort(ports, io = {}) {
 
     output.write(`Could not parse selection; using ${ports[0]}.\n`);
     return ports[0];
+  } catch (_error) {
+    // Ctrl+C / broken pipe / unexpected readline failure → non-interactive fallback.
+    return null;
   } finally {
     rl.close();
   }

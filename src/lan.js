@@ -15,6 +15,7 @@ const VIRTUAL_INTERFACE_PATTERNS = [
   /^virbr/i,
   /^vmnet/i,
   /^vboxnet/i,
+  /virtualbox/i,
   /^vethernet/i,
   /^hyper-v/i,
   /^wsl/i,
@@ -57,7 +58,13 @@ const PHYSICAL_INTERFACE_PATTERNS = [
  * @returns {boolean}
  */
 function isIPv4(address) {
-  return /^\d{1,3}(?:\.\d{1,3}){3}$/.test(address);
+  if (typeof address !== 'string' || !/^\d{1,3}(?:\.\d{1,3}){3}$/.test(address)) {
+    return false;
+  }
+  return address.split('.').every((part) => {
+    const value = Number(part);
+    return Number.isInteger(value) && value >= 0 && value <= 255 && String(value) === part;
+  });
 }
 
 /**

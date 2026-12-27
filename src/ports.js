@@ -34,8 +34,10 @@ function parseSsOutput(output) {
     // Local Address:Port is usually column 4
     // LISTEN 0 128 0.0.0.0:3000 0.0.0.0:*
     // LISTEN 0 128 [::]:5173 [::]:*
-    const match = line.match(/(?:[\d.[\]:]+|[*]|localhost):(\d+)\s/i)
-      || line.match(/:(\d+)\s+\S*$/);
+    // LISTEN 0 128 *:8080 *:*
+    const match = line.match(
+      /(?:\*|localhost|\[[^\]]+\]|\d{1,3}(?:\.\d{1,3}){3}|::):(\d{1,5})\b/i,
+    );
     if (!match) continue;
     const port = toPort(match[1]);
     if (port != null) ports.add(port);
@@ -66,7 +68,13 @@ function parseLsofOutput(output) {
 }
 
 /**
- * Parse `netstat -ano` (Windows) or `netstat -ltn` / `-an` style output.
+ * Parse `netstat -ano` (Windows) or `netstat -ltn` / `-an` / macOS style output.
+ * Supports colon and macOS dotted local endpoints:
+ *   TCP 0.0.0.0:3000 ... LISTENING
+ *   tcp 0 0 0.0.0.0:8080 0.0.0.0:* LISTEN
+ *   tcp4 0 0 *.3000 *.* LISTEN
+ *   tcp4 0 0 127.0.0.1.5432 *.* LISTEN
+ *   TCP [::]:5173 [::]:0 LISTENING
  * @param {string} output
  * @returns {number[]}
  */
@@ -77,13 +85,13 @@ function parseNetstatOutput(output) {
   for (const line of lines) {
     if (!/LISTEN/i.test(line)) continue;
 
-    // TCP 0.0.0.0:3000 0.0.0.0:0 LISTENING 1234
-    // tcp4 0 0 *.3000 *.* LISTEN
-    // tcp 0 0 0.0.0.0:8080 0.0.0.0:* LISTEN
-    const match = line.match(/(?:TCP|tcp\d*|udp\d*)\s+\S*:(\d+)\s+/i)
-      || line.match(/\s(\d{1,3}(?:\.\d{1,3}){3}|\*|\[::\]|::):(\d+)\s+/);
+    // Drop the protocol token, then take the first local host[.:]port endpoint.
+    const withoutProto = line.replace(/^\s*(?:TCP|UDP|tcp\d*|udp\d*)\s+/i, '');
+    const match = withoutProto.match(
+      /(?:\*|localhost|\[[^\]]+\]|\d{1,3}(?:\.\d{1,3}){3}|::)[:.](\d{1,5})\b/i,
+    );
     if (!match) continue;
-    const port = toPort(match[2] || match[1]);
+    const port = toPort(match[1]);
     if (port != null) ports.add(port);
   }
 
