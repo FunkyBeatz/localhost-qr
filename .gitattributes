@@ -1,0 +1,9 @@
+# Keep source and bin scripts LF so shebangs and Node tools behave consistently
+# across Windows, macOS, and Linux checkouts.
+* text=auto eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+bin/** text eol=lf
