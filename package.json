@@ -1,0 +1,49 @@
+{
+  "name": "localhost-qr",
+  "version": "1.0.0",
+  "description": "Zero-tunnel, LAN-only terminal QR CLI for local dev servers",
+  "license": "MIT",
+  "author": "FunkyBeatz",
+  "type": "commonjs",
+  "main": "src/index.js",
+  "bin": {
+    "localhost-qr": "bin/localhost-qr.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node bin/localhost-qr.js",
+    "test": "node --test test/**/*.test.js",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "localhost",
+    "qr",
+    "qrcode",
+    "lan",
+    "wifi",
+    "dev-server",
+    "cli",
+    "npx",
+    "mobile",
+    "local-development"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FunkyBeatz/localhost-qr.git"
+  },
+  "bugs": {
+    "url": "https://github.com/FunkyBeatz/localhost-qr/issues"
+  },
+  "homepage": "https://github.com/FunkyBeatz/localhost-qr#readme",
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}
