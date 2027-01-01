@@ -13,7 +13,7 @@ async function renderQr(text, options = {}) {
     throw new Error('QR text is required');
   }
 
-  // utf8 renderer packs two modules per row with ▀▄█ — compact and scannable.
+  // utf8 renderer packs two modules per row with ▀▄█ - compact and scannable.
   // Margin must be even: qrcode's utf8 renderer does margin/2 with Array().
   const qr = await QRCode.toString(text, {
     type: 'utf8',

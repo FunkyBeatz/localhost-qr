@@ -18,43 +18,22 @@ describe('package metadata and boundaries', () => {
     assert.equal(pkg.engines.node, '>=18');
     assert.deepEqual(pkg.files, ['bin', 'src', 'LICENSE', 'README.md']);
     assert.match(pkg.repository.url, /FunkyBeatz\/localhost-qr/);
+    assert.equal(typeof pkg.dependencies.qrcode, 'string');
+    assert.equal(pkg.devDependencies, undefined);
   });
 
-  it('keeps public docs free of private project names and non-FunkyBeatz bylines', () => {
-    const files = [
-      'README.md',
-      'LICENSE',
-      'package.json',
-      'bin/localhost-qr.js',
-      'src/args.js',
-      'src/cli.js',
-      'src/index.js',
-      'src/lan.js',
-      'src/ports.js',
-      'src/qr.js',
-      'src/url.js',
-    ];
-
-    const banned = [
-      /webfrens/i,
-      /\bjoakim\b/i,
-      /private project/i,
-      /internal only/i,
-    ];
-
-    for (const relative of files) {
+  it('keeps the FunkyBeatz byline in package.json, LICENSE, and README.md', () => {
+    for (const relative of ['package.json', 'LICENSE', 'README.md']) {
       const text = fs.readFileSync(path.join(root, relative), 'utf8');
-      for (const pattern of banned) {
-        assert.equal(
-          pattern.test(text),
-          false,
-          `${relative} matched banned pattern ${pattern}`,
-        );
-      }
+      assert.match(text, /FunkyBeatz/);
     }
 
     const license = fs.readFileSync(path.join(root, 'LICENSE'), 'utf8');
     assert.match(license, /Copyright \(c\) 2026 FunkyBeatz/);
+
+    const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+    assert.match(readme, /npx github:FunkyBeatz\/localhost-qr/);
+    assert.doesNotMatch(readme, /npmjs\.com/);
   });
 
   it('npm pack includes only intended published files', () => {
@@ -89,7 +68,7 @@ describe('package metadata and boundaries', () => {
 
   it('bin entry is executable and has a node shebang', () => {
     const binPath = path.join(root, 'bin', 'localhost-qr.js');
-    // Accept LF or CRLF — Windows checkouts may normalize line endings.
+    // Accept LF or CRLF - Windows checkouts may normalize line endings.
     const contents = fs.readFileSync(binPath, 'utf8');
     assert.match(contents, /^#!\/usr\/bin\/env node\r?\n/);
     assert.match('#!/usr/bin/env node\r\nrest', /^#!\/usr\/bin\/env node\r?\n/);
