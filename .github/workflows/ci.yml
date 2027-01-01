@@ -51,7 +51,9 @@ jobs:
 
       - name: Clean github-form install smoke
         env:
-          REF: ${{ github.event.pull_request.head.sha || github.sha }}
+          # Branch refs, not full commit SHAs: npm 10.x npx/exec fails to pack
+          # git specs pinned to a 40-character hash.
+          REF: ${{ github.head_ref || github.ref_name }}
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
