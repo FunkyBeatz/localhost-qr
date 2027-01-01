@@ -146,7 +146,7 @@ async function runCommand(command, args, deps = {}) {
     });
     return `${stdout || ''}\n${stderr || ''}`;
   } catch (error) {
-    // Missing binary or non-zero exit with partial output — stay graceful.
+    // Missing binary or non-zero exit with partial output - stay graceful.
     if (error && typeof error === 'object') {
       const stdout = 'stdout' in error ? error.stdout : '';
       const stderr = 'stderr' in error ? error.stderr : '';

@@ -130,10 +130,10 @@ function parseArgs(argv) {
  * @returns {string}
  */
 function getHelpText() {
-  return `localhost-qr — scan your LAN URL from a terminal QR code
+  return `localhost-qr - scan your LAN URL from a terminal QR code
 
 Usage:
-  npx localhost-qr [port] [options]
+  npx github:FunkyBeatz/localhost-qr [port] [options]
 
 Arguments:
   [port]              Local dev server port (e.g. 3000).
@@ -147,10 +147,10 @@ Options:
   -v, --version       Show version
 
 Examples:
-  npx localhost-qr 3000
-  npx localhost-qr 5173 --path /dashboard
-  npx localhost-qr --https --host 192.168.1.42 3000
-  npx localhost-qr
+  npx github:FunkyBeatz/localhost-qr 3000
+  npx github:FunkyBeatz/localhost-qr 5173 --path /dashboard
+  npx github:FunkyBeatz/localhost-qr --https --host 192.168.1.42 3000
+  npx github:FunkyBeatz/localhost-qr
 
 Notes:
   Phone and computer must be on the same Wi-Fi.

@@ -90,7 +90,7 @@ describe('isValidHostOverride', () => {
 describe('getHelpText', () => {
   it('mentions usage and key flags', () => {
     const help = getHelpText();
-    assert.match(help, /npx localhost-qr/);
+    assert.match(help, /npx github:FunkyBeatz\/localhost-qr/);
     assert.match(help, /--path/);
     assert.match(help, /--https/);
     assert.match(help, /--host/);

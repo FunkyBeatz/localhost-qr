@@ -11,14 +11,15 @@ Run one command, scan the code, and open your localhost site on your phone. No t
 ## Paste this in your terminal
 
 ```bash
-npx localhost-qr 3000
+npx github:FunkyBeatz/localhost-qr 3000
 ```
 
 ```bash
-npx localhost-qr
+npx github:FunkyBeatz/localhost-qr
 ```
 
 No install needed. Just Node.js 18+.
+Optional global install: `npm install -g github:FunkyBeatz/localhost-qr`.
 
 ## When you need this
 
@@ -44,9 +45,9 @@ Same Wi-Fi required. If unreachable, bind the server to 0.0.0.0 / --host.
 
 | What you want | Command |
 | --- | --- |
-| QR for port 3000 | `npx localhost-qr 3000` |
-| Auto-detect my running app | `npx localhost-qr` |
-| Open a specific path | `npx localhost-qr 5173 --path /dashboard` |
+| QR for port 3000 | `npx github:FunkyBeatz/localhost-qr 3000` |
+| Auto-detect my running app | `npx github:FunkyBeatz/localhost-qr` |
+| Open a specific path | `npx github:FunkyBeatz/localhost-qr 5173 --path /dashboard` |
 
 ## Is it safe?
 
@@ -80,9 +81,9 @@ Same Wi-Fi required. If unreachable, bind the server to 0.0.0.0 / --host.
 ### More examples
 
 ```bash
-npx localhost-qr 5173 --path /dashboard
-npx localhost-qr --https --host 192.168.1.42 3000
-npx localhost-qr
+npx github:FunkyBeatz/localhost-qr 5173 --path /dashboard
+npx github:FunkyBeatz/localhost-qr --https --host 192.168.1.42 3000
+npx github:FunkyBeatz/localhost-qr
 ```
 
 ### LAN detection

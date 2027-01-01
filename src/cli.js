@@ -99,7 +99,7 @@ async function resolvePort(options, deps = {}) {
   if (ports.length === 0) {
     throw new Error(
       'No port provided and no common local dev ports were detected.\n'
-      + 'Usage: npx localhost-qr <port>',
+      + 'Usage: npx github:FunkyBeatz/localhost-qr <port>',
     );
   }
 

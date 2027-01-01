@@ -39,3 +39,38 @@ jobs:
 
       - name: Smoke CLI with fixed host
         run: node bin/localhost-qr.js 3000 --host 192.168.1.42 --path /dashboard
+
+  github-form-smoke:
+    name: GitHub-form npx smoke (ubuntu, Node 20)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Clean github-form install smoke
+        env:
+          # Branch refs, not full commit SHAs: npm 10.x npx/exec fails to pack
+          # git specs pinned to a 40-character hash.
+          REF: ${{ github.head_ref || github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          CACHE="$(mktemp -d)"
+          WORK="$(mktemp -d)"
+          SPEC="github:${REPO}#${REF}"
+          echo "Using spec: ${SPEC}"
+          cd "${WORK}"
+
+          HELP_OUT="$(npm_config_cache="${CACHE}" npx -y "${SPEC}" --help)"
+          echo "${HELP_OUT}"
+          echo "${HELP_OUT}" | grep -q 'github:FunkyBeatz/localhost-qr'
+
+          QR_OUT="$(npm_config_cache="${CACHE}" npx -y "${SPEC}" 3000 --host 192.168.1.42)"
+          echo "${QR_OUT}"
+          echo "${QR_OUT}" | grep -q 'http://192.168.1.42:3000'
+          echo "${QR_OUT}" | grep -Eq '█|▀|▄'
+
+          # Confirm the runtime dependency was installed into the npx cache tree.
+          find "${CACHE}" -type d -name qrcode | grep -q .
