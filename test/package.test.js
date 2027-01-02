@@ -29,7 +29,7 @@ describe('package metadata and boundaries', () => {
     }
 
     const license = fs.readFileSync(path.join(root, 'LICENSE'), 'utf8');
-    assert.match(license, /Copyright \(c\) 2026 FunkyBeatz/);
+    assert.match(license, /Copyright \(c\) 2026-2027 FunkyBeatz/);
 
     const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
     assert.match(readme, /npx github:FunkyBeatz\/localhost-qr/);
