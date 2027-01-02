@@ -21,11 +21,44 @@ npx github:FunkyBeatz/localhost-qr
 No install needed. Just Node.js 18+.
 Optional global install: `npm install -g github:FunkyBeatz/localhost-qr`.
 
+## What you need
+
+- Node.js 18 or newer.
+- Git installed (`npx github:...` clones this repo with git).
+- A local dev server already running (for example on port 3000).
+- Your phone on the same Wi-Fi as the computer.
+
 ## When you need this
 
 - You built something locally and want to check it on your phone in 10 seconds.
 - You are tired of typing long `192.168...` URLs by hand.
 - You do not want ngrok, Cloudflare Tunnel, or another login just to preview a page.
+
+## Try it in 30 seconds
+
+1. Start a tiny local server in one terminal:
+
+```bash
+python3 -m http.server 3000
+```
+
+(or `npx -y http-server -p 3000`)
+
+2. In another terminal, show the QR (use your Wi-Fi IP, or omit `--host` to auto-detect):
+
+```bash
+npx github:FunkyBeatz/localhost-qr 3000 --host 192.168.1.42
+```
+
+3. You should see a QR code, then:
+
+```text
+http://192.168.1.42:3000
+
+Same Wi-Fi required. If unreachable, bind the server to 0.0.0.0 / --host.
+```
+
+Scan it with your phone on the same Wi-Fi.
 
 ## What you will see
 
@@ -60,9 +93,12 @@ Same Wi-Fi required. If unreachable, bind the server to 0.0.0.0 / --host.
 | What happened | Quick fix |
 | --- | --- |
 | `npx: command not found` | Install Node.js 18+ from [nodejs.org](https://nodejs.org/), then reopen your terminal. |
-| Phone cannot load the page | Bind your server to all interfaces (`0.0.0.0` / `--host`). Vite: `vite --host`. Next.js: `next dev -H 0.0.0.0`. |
-| Phone and computer feel "offline" to each other | Put both devices on the same Wi-Fi. Guest Wi-Fi / AP isolation often blocks this. |
-| Firewall blocks the connection | Allow inbound TCP on your port for Private / LAN networks when your OS asks. |
+| `npm error could not determine executable to run` or `404 Not Found` for `localhost-qr` | Use `npx github:FunkyBeatz/localhost-qr`, not `npx localhost-qr`. This CLI is GitHub-only (not on the npm registry). |
+| `npm error syscall spawn git` / `enoent An unknown git error occurred` | Install [Git](https://git-scm.com/), then reopen your terminal. `npx github:...` needs git to clone. |
+| `Error: No port provided and no common local dev ports were detected.` | Start your app first, then pass the port: `npx github:FunkyBeatz/localhost-qr 3000`. |
+| Phone cannot open the link | Same Wi-Fi (not guest / AP isolation). Allow the Windows Firewall or macOS firewall prompt for your port. If the server is localhost-only, bind all interfaces: Vite `vite --host`, Next.js `next dev -H 0.0.0.0`, CRA `HOST=0.0.0.0 npm start`. |
+| Wrong network adapter / QR shows a weird IP | Pass your Wi-Fi IPv4 explicitly: `npx github:FunkyBeatz/localhost-qr 3000 --host <your-wifi-ip>`. |
+| Phone and computer feel "offline" to each other | Put both devices on the same Wi-Fi. Guest Wi-Fi / AP isolation often blocks phone-to-computer traffic. |
 
 <details>
 <summary><strong>Power user flags &amp; framework bind commands (click to expand)</strong></summary>
